@@ -28,7 +28,9 @@ jobs:
           mkdir -p www/css www/js
           cp -f index.html www/index.html
           cp -f style.css www/css/style.css
+          cp -f style.css www/style.css
           cp -f app.js www/js/app.js
+          cp -f app.js www/app.js
           npm install
           if [ ! -d "android" ]; then
             npx cap add android
