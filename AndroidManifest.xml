@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- HINT: बैकग्राउंड, माइक्रोफ़ोन, कॉल और फ्लोटिंग बटन के लिए आवश्यक सुरक्षित अनुमतियां -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- HINT: QUERY_ALL_PACKAGES के बजाय केवल ज़रूरी ऐप्स (जैसे YouTube) की सूची देना Play Store के लिए सुरक्षित है -->
+    <queries>
+        <package android:name="com.google.android.youtube" />
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:label="Vinay Assistant">
+
+        <!-- HINT: 24/7 बैकग्राउंड सर्विस घोषणा -->
+        <service
+            android:name=".VinayForegroundService"
+            android:foregroundServiceType="microphone"
+            android:exported="false" />
+
+        <!-- HINT: ऐप कंट्रोल और स्क्रीन रीडिंग सर्विस (isAccessibilityTool="false" Play Store नियम के अनुसार) -->
+        <service
+            android:name=".VinayAccessibilityService"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
