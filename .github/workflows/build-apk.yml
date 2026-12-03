@@ -1,0 +1,51 @@
+name: Build Vinay Assistant APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Arrange Files and Setup Android
+        run: |
+          mkdir -p www/css www/js
+          cp -f index.html www/index.html
+          cp -f style.css www/css/style.css
+          cp -f app.js www/js/app.js
+          npm install
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          mkdir -p android/app/src/main/java/com/vinay/assistant
+          cp -f *.kt android/app/src/main/java/com/vinay/assistant/ || true
+          echo "implementation 'androidx.biometric:biometric:1.1.0'" >> android/app/build.gradle
+          npx cap sync android
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK for Mobile Download
+        uses: actions/upload-artifact@v4
+        with:
+          name: VinayAssistant-Debug-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
