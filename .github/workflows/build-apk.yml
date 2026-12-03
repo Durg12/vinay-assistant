@@ -35,7 +35,27 @@ jobs:
           fi
           mkdir -p android/app/src/main/java/com/vinay/assistant
           cp -f *.kt android/app/src/main/java/com/vinay/assistant/ || true
-          echo "implementation 'androidx.biometric:biometric:1.1.0'" >> android/app/build.gradle
+
+          python3 - << 'EOF'
+          with open("android/build.gradle", "r") as f:
+              root_g = f.read()
+          if "kotlin-gradle-plugin" not in root_g:
+              root_g = root_g.replace("dependencies {\n", 'dependencies {\n        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22"\n', 1)
+          with open("android/build.gradle", "w") as f:
+              f.write(root_g)
+
+          with open("android/app/build.gradle", "r") as f:
+              app_g = f.read()
+          if "kotlin-android" not in app_g:
+              app_g = app_g.replace("apply plugin: 'com.android.application'", "apply plugin: 'com.android.application'\napply plugin: 'kotlin-android'", 1)
+          if "kotlinOptions" not in app_g:
+              app_g = app_g.replace("android {\n", "android {\n    kotlinOptions { jvmTarget = '17' }\n", 1)
+          if "androidx.biometric:biometric" not in app_g:
+              app_g = app_g.replace("dependencies {\n", "dependencies {\n    implementation 'androidx.biometric:biometric:1.1.0'\n", 1)
+          with open("android/app/build.gradle", "w") as f:
+              f.write(app_g)
+          EOF
+
           npx cap sync android
 
       - name: Build Debug APK
